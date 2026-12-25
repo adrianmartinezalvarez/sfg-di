@@ -39,3 +39,9 @@ To add a language, register another named bean and extend the integration test. 
 - For compiler errors, compare `mvn -v` with `java -version`. Both should select JDK 21. A missing artifact on an offline machine requires a connected build first.
 
 The original Spring Framework Guru course exercises remain on their lesson branches. This default branch uses the Spring Boot 4.2.1 dependency platform and Spring Context directly.
+
+## Check the packaged libraries
+
+After a clean build, run `bash scripts/check-runtime.sh target` with Trivy 0.77.0 and jq installed. The [script](scripts/check-runtime.sh) copies one executable JAR to a temporary directory and checks its nested Spring Boot libraries. It fails on an incomplete scan, missing package evidence or any fixable high or critical finding. If several versions are present, clean the output and build again.
+
+CI verifies the scanner download against its SHA-256 digest and runs the same check after the tests. Only counts are printed. A successful run covers recognized packages in the executable at scan time. Test tools and build plugins are outside this artifact check.
