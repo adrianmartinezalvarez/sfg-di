@@ -1,19 +1,23 @@
-name: Monthly security review
+name: Java quality and monthly security review
 
 on:
   schedule:
     - cron: '5 8 2 * *'
   workflow_dispatch:
+  pull_request:
+  push:
+    branches: [master]
 
 permissions:
   contents: read
 
 concurrency:
-  group: monthly-security
+  group: monthly-security-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   review:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -100,3 +104,30 @@ jobs:
           echo >> "$GITHUB_STEP_SUMMARY"
           echo 'Raw results stay on this runner and are deleted on exit. Reproduce flagged checks privately at this commit. Docker images are not built or scanned by this filesystem check.' >> "$GITHUB_STEP_SUMMARY"
           exit "$failed"
+
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint workflows and embedded shell
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o lint.tar.gz
+          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  lint.tar.gz' | sha256sum --check
+          tar -xzf lint.tar.gz actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" .github/workflows/*.yml
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile, run tests and enforce PMD
+        run: mvn --batch-mode --no-transfer-progress verify
