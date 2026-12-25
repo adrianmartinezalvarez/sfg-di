@@ -17,7 +17,9 @@ java -jar target/sfg-di-0.0.1-SNAPSHOT.jar es "Sofía"
 | None | `Hello, World!` |
 | `es "Sofía"` | `¡Hola, Sofía!` |
 | `en "Alex Lee"` | `Hello, Alex Lee!` |
-| `fr Alex` | Unsupported language, nonzero exit |
+| `fr Alex` | Two-line guidance on standard error, exit code 2 |
+
+Names must occupy one line. ASCII controls and Unicode line and paragraph separators are rejected before trimming. Invalid arguments never print a stack trace or echo the submitted name.
 
 No server, database, API key or background service is needed. The process closes its Spring context after printing one greeting. Use a fictional name when demonstrating the command in a recorded terminal.
 

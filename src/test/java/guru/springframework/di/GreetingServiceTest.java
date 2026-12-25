@@ -30,6 +30,9 @@ class GreetingServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.render("xx", "Alex"));
         assertThrows(IllegalArgumentException.class, () -> service.render("en", "  "));
         assertThrows(IllegalArgumentException.class, () -> service.render("en", "A\nB"));
+        assertThrows(IllegalArgumentException.class, () -> service.render("en", "A\u2028B"));
+        assertThrows(IllegalArgumentException.class, () -> service.render("en", "A\u2029B"));
+        assertThrows(IllegalArgumentException.class, () -> service.render("en", "A\n"));
         assertThrows(IllegalArgumentException.class, () -> service.render("en", "a".repeat(81)));
     }
 }

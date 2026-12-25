@@ -1,5 +1,6 @@
 package guru.springframework.di;
 
+import java.io.PrintStream;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,9 +21,23 @@ public class GreetingLab {
     }
 
     public static void main(String[] args) {
+        int status = run(args, System.out, System.err);
+        if (status != 0) {
+            System.exit(status);
+        }
+    }
+
+    static int run(String[] args, PrintStream output, PrintStream errors) {
         try (var context = new AnnotationConfigApplicationContext(GreetingLab.class)) {
-            String message = context.getBean(GreetingService.class).render(args);
-            System.out.println(message);
+            var greetings = context.getBean(GreetingService.class);
+            try {
+                output.println(greetings.render(args));
+                return 0;
+            } catch (IllegalArgumentException invalid) {
+                errors.println(invalid.getMessage());
+                errors.println("Usage: [en|es] <name> or no arguments");
+                return 2;
+            }
         }
     }
 }

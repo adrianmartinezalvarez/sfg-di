@@ -26,10 +26,17 @@ final class GreetingService {
         if (greeting == null) {
             throw new IllegalArgumentException("Unknown language code");
         }
-        String name = arguments[1].strip();
-        if (name.isEmpty() || name.length() > 80 || name.chars().anyMatch(Character::isISOControl)) {
+        String raw = arguments[1];
+        String name = raw.strip();
+        if (name.isEmpty() || name.length() > 80 || raw.codePoints().anyMatch(GreetingService::isControlOrBreak)) {
             throw new IllegalArgumentException("Use a printable name of 1–80 characters");
         }
         return greeting.forName(name);
+    }
+
+    private static boolean isControlOrBreak(int codePoint) {
+        int type = Character.getType(codePoint);
+        return Character.isISOControl(codePoint)
+                || type == Character.LINE_SEPARATOR || type == Character.PARAGRAPH_SEPARATOR;
     }
 }
